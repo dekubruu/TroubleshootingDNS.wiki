@@ -10,7 +10,7 @@
 
 ### **Collecte des symptômes**
 ***
-- Rien d'alarmant dans wireshark 
+- Ne trouve pas le chemin  
 
 ![image](https://github.com/user-attachments/assets/b4378b83-1a00-4237-9d7d-37345a87d130)
 
