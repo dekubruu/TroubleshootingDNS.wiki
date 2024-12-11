@@ -1,38 +1,27 @@
 ### **Identification du problème**
 ***
-- Ping vers `www.google.com` ok !
-- Ping vers `www.woodytoys.lab` ne fonctionne pas et renvoi l'`erreur "Name or service not known"`.
-- Ping vers `mail.woodytoys.lab` ne fonctionne pas et renvoi l'`erreur "Name or service not known"`.
+Je commence par démarrer le serveur DHCP (commande : `dhcpd`) et les serveurs resolver/SOA (commande : `named`).
 
-![image](https://github.com/user-attachments/assets/9275ce44-616e-4c54-9387-173330ab7bda)
-![image](https://github.com/user-attachments/assets/886b700f-a099-452f-aa65-1e79233d8cb4)
+Je réalise depuis le poste du directeur un ping vers `www.google.com` qui fonctionne.
+Mais le ping vers `www.woodytoys.lab` et `mail.woodytoys.lab` ne fonctionne pas et retourne l'erreur : `Name or service not known`.
+
+![image](https://github.com/user-attachments/assets/865a631d-cf6a-4b05-a3b6-d9426e5d76a6)
 
 
 ### **Collecte des symptômes**
 ***
-- Ne trouve pas le chemin  
+**Logs des serveurs**
 
-![image](https://github.com/user-attachments/assets/b4378b83-1a00-4237-9d7d-37345a87d130)
 
-- Manque la section `woodytoys.lab` dans le fichier `named.conf` (c'est toujours lui le fautif définitevement)
-
-![image](https://github.com/user-attachments/assets/f98430cf-ac42-4741-b999-e76c8862e481)
+![image](https://github.com/user-attachments/assets/07369f9a-6b3c-4d12-89ea-9378ad58aa08)
 
 
 ### **Description du problème**
 ***
-Le problème provient du fichiers `named.conf`, après la requête DNS, le résolveur analyse la zoneassocié mais sans la section woodytoys, la seule zone présente est la zone racine. Donc il ne trouve pas `www.woodytoys.lab`.
 
 
 ### Proposition de solution
 ***
-Il faut changer la zone `woodytoys.lab` dans le fichier `named.conf`.
-
-![image](https://github.com/user-attachments/assets/694bdc53-e509-4569-aeba-f79e1ad65b29)
-
-![image](https://github.com/user-attachments/assets/cf21e387-1fbd-4b54-bdde-86e22adcfab0)
-
-![image](https://github.com/user-attachments/assets/53d893b7-0115-43b2-8b1d-25aeddddffbd)
 
 
 
