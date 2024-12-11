@@ -1,21 +1,45 @@
 ### **Identification du problème**
 ***
-- Possible de joindre le domaine `www.google.com`  sans problème.
-- Impossible de joindre `www.woodytoys.lab`, suive de `l'erreur : "Name or serivce not known"`
+Une fois la simulation lancée, je démarre le serveur DHCP (commande : `dhcpd`) et les serveurs resolver et SOA (commande : `named`).
 
-![image](https://github.com/user-attachments/assets/fd00b231-8554-4276-90d7-d49ac27efcf9)
+J'effectue des pings vers `www.google.com` qui fonctionne très bien, ensuite j'essaie vers `www.woodytoys.lab` ou `mail.woodytoys.lab` qui ne passe pas, et me renvoie l'erreur `Name or service not known`.
+
+![image](https://github.com/user-attachments/assets/a5571f56-779c-434c-a7ba-d410d0050552)
+
 
 ### **Collecte des symptômes**
 ***
+
+**Logs des serveurs **
+
+Je re-ping en activant les logs des serveurs resolver/SOA en utilisant `named -g`. Et j'exécute la commande `ping www.woodytoys.lab`.
+
+![image](https://github.com/user-attachments/assets/46ab0d85-59c1-4e18-a6b4-ecee7c47f908)
+
+Je constate des erreurs `network unreachable resolving 'www.woodytoys.lab...` .
+ 
 Wireshark :
 
-![image](https://github.com/user-attachments/assets/1829201b-328a-4ed0-97fd-1a97033d32d3)
-![image](https://github.com/user-attachments/assets/ba0a5ffe-8651-4616-9605-9f65bd7fa902)
+Je fais une capture Wireshark entre le DHCP et le switch afin d'examiner les paquets échangés lors de la requête `ping www.woodytoys.lab`.
 
+DHCP :
+![image](https://github.com/user-attachments/assets/7cb099e5-965f-46c5-83df-12f1a1ccb1cd)
 
-Deux erreurs dans le fichier `named.conf`, dans la section `listen-on` et donc dans `allow-query`.
+Les requêtes sont correctement dirigées vers l'adresse IP 192.168.0.2, comme indiqué dans le fichier `/etc/resolv.conf`. Cependant, le serveur renvoie une erreur, ce qui suggère que le problème pourrait résider dans la configuration du protocole DNS. J'ai donc choisi de lancer une deuxième capture, cette fois du côté du résolveur, afin de mieux analyser la situation.
 
-![image](https://github.com/user-attachments/assets/ab02efb6-fb73-4cdd-8ed4-bbcab0eacfd9)
+Resolver : 
+![image](https://github.com/user-attachments/assets/afa4bca9-41ac-4623-bbd9-831db43666f1)
+
+Analyse des logs et de la trace Wireshark :
+
+- Échecs des requêtes DNS : Les clients DNS envoient des requêtes au serveur SOA pour résoudre les noms de domaine `mail.woodytoys.lab` et www.woodytoys.lab, mais obtiennent l'erreur "No such name", ce qui suggère que la zone woodytoys.lab n'est pas correctement configurée.
+
+- ICMP "Port unreachable" : Des messages ICMP indiquent que le serveur SOA est accessible, mais qu'il ne répond pas sur le port 53, ce qui pourrait être lié à un problème de service ou de configuration DNS.
+
+- Logs DNS : Les logs du serveur DNS signalent des échecs de résolution pour la zone woodytoys.lab et des erreurs "network unreachable" pour les requêtes externes, suggérant une mauvaise configuration dans le fichier named.conf ou le fichier de zone.
+
+**Lecture des fichiers**
+
 
 ### **Description du problème**
 ***
