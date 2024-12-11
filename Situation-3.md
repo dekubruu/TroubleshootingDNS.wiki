@@ -22,18 +22,34 @@ Pour vérifier le bon fonctionnement du SOA, j'ai utilisé à nouveau la command
 
 **Wireshark**
 
-Je capture des 
+Je fais une capture entre le switch et le resolver en utilisant la commande ping www.woodytoys.lab.
 
 ![image](https://github.com/user-attachments/assets/70f128f0-788b-4d4d-9ab5-0cbcb9c82ac9)
 
+J'observe que le resolver interroge le `root server` au lieu de se tourner vers le `SOA`, qui devrait être accessible à l'adresse `192.168.0.30`. Pour mieux comprendre ce comportement, j'ai décidé d'inspecter la configuration du resolver en ouvrant le fichier `/etc/bind/named.conf`, notamment dans la section dédiée à la zone *woodytoys.lab*. Cette vérification permettra de confirmer si l'adresse du `SOA `est correctement définie ou s'il y a une erreur de configuration.
 
+![image](https://github.com/user-attachments/assets/33e08831-09e3-4e7b-8b6e-044b69db9c01)
+
+Je constate que la `zone woodytoys.lab` n'est pas definie.
 
 ### **Description du problème**
 ***
+
+La commande `dig` a révélé que le problème provenait de la configuration du resolver. Les analyses de paquets réalisées avec Wireshark ont permis de valider cette hypothèse.
+
+Lorsqu’un client envoie une requête DNS, le resolver examine les zones configurées. Or, dans ce cas, seule la zone racine était définie, ce qui contraint le resolver à interroger Internet par défaut. Ne trouvant pas *[www.woodytoys.lab](http://www.woodytoys.lab/)* dans la zone racine, il renvoie une erreur au client, indiquant une configuration incomplète ou erronée.
 
 
 ### Proposition de solution
 ***
 
+Pour résoudre ce problème, il faut ajouter la zone *woodytoys.lab* dans le fichier de configuration du resolver. Cela permettra à ce dernier de rediriger correctement les requêtes DNS vers le serveur SOA grâce à son adresse IP, qui est 192.168.0.3. Cette modification garantit que les noms de domaine internes seront résolus sans erreur.
+
+![image](https://github.com/user-attachments/assets/f05d73bf-fcf7-419a-bae8-5f2c949ec227)
 
 
+Après correction : 
+
+Les pings vers `www.woodytoys.lab` et `mail.woodytoys.lab` fonctionnent.
+
+![image](https://github.com/user-attachments/assets/94508ed0-b453-4afd-8367-e64f5763ceae)
