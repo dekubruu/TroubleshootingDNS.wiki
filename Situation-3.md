@@ -22,7 +22,7 @@ Pour vérifier le bon fonctionnement du SOA, j'ai utilisé à nouveau la command
 
 **Wireshark**
 
-Je fais une capture entre le switch et le resolver en utilisant la commande ping www.woodytoys.lab.
+Je fais une capture entre le switch et le resolver en utilisant la commande `ping www.woodytoys.lab`.
 
 ![image](https://github.com/user-attachments/assets/70f128f0-788b-4d4d-9ab5-0cbcb9c82ac9)
 
@@ -37,19 +37,19 @@ Je constate que la `zone woodytoys.lab` n'est pas definie.
 
 La commande `dig` a révélé que le problème provenait de la configuration du resolver. Les analyses de paquets réalisées avec Wireshark ont permis de valider cette hypothèse.
 
-Lorsqu’un client envoie une requête DNS, le resolver examine les zones configurées. Or, dans ce cas, seule la zone racine était définie, ce qui contraint le resolver à interroger Internet par défaut. Ne trouvant pas *[www.woodytoys.lab](http://www.woodytoys.lab/)* dans la zone racine, il renvoie une erreur au client, indiquant une configuration incomplète ou erronée.
+Lorsqu’un client envoie une requête DNS, le resolver examine les zones configurées. Or, dans ce cas, seule la zone racine était définie, ce qui contraint le resolver à interroger Internet par défaut. Ne trouvant pas *`[www.woodytoys.lab](http://www.woodytoys.lab/)`* dans la zone racine, il renvoie une erreur au client, indiquant une configuration incomplète ou erronée.
 
 
 ### Proposition de solution
 ***
 
-Pour résoudre ce problème, il faut ajouter la zone *woodytoys.lab* dans le fichier de configuration du resolver. Cela permettra à ce dernier de rediriger correctement les requêtes DNS vers le serveur SOA grâce à son adresse IP, qui est 192.168.0.3. Cette modification garantit que les noms de domaine internes seront résolus sans erreur.
+Pour résoudre ce problème, il faut ajouter la zone *woodytoys.lab* dans le fichier de configuration du resolver. Cela permettra à ce dernier de rediriger correctement les requêtes DNS vers le serveur SOA grâce à son adresse IP, qui est `192.168.0.3`. Cette modification garantit que les noms de domaine internes seront résolus sans erreur.
 
-![image](https://github.com/user-attachments/assets/f05d73bf-fcf7-419a-bae8-5f2c949ec227)
+![image](https://github.com/user-attachments/assets/a66dd91f-f703-45fc-9309-117850371d04)
 
 
 Après correction : 
 
-Les pings vers `www.woodytoys.lab` et `mail.woodytoys.lab` fonctionnent.
+Les pings vers `www.woodytoys.lab` fonctionnent.
 
-![image](https://github.com/user-attachments/assets/94508ed0-b453-4afd-8367-e64f5763ceae)
+![image](https://github.com/user-attachments/assets/7d9c65d9-423e-44c1-8d31-9f9ff8c2a712)
