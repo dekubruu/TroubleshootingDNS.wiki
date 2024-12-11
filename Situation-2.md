@@ -12,7 +12,7 @@ J'effectue des pings vers `www.google.com` qui fonctionne très bien, ensuite j'
 
 **Logs des serveurs **
 
-Je re-ping en activant les logs des serveurs resolver/SOA en utilisant `named -g`. Et j'exécute la commande `ping www.woodytoys.lab`.
+Je ping en activant les logs des serveurs resolver/SOA en utilisant `named -g`. Et j'exécute la commande `ping www.woodytoys.lab`.
 
 ![image](https://github.com/user-attachments/assets/46ab0d85-59c1-4e18-a6b4-ecee7c47f908)
 
